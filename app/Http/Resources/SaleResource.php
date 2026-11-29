@@ -42,6 +42,14 @@ class SaleResource extends JsonResource
             'review_reasons' => $this->when($canSeeCost, $this->review_reasons),
             'created_offline' => $this->created_offline,
             'items' => SaleItemResource::collection($this->whenLoaded('items')),
+            'returns' => $this->whenLoaded('returns', fn () => $this->returns->map(fn ($r) => [
+                'id' => $r->id,
+                'return_no' => $r->return_no,
+                'returned_at' => $r->returned_at?->toIso8601ZuluString('millisecond'),
+                'total' => $r->total,
+                'refunded_amount' => $r->refunded_amount,
+            ])->values()),
+            'voided_at' => $this->voided_at?->toIso8601ZuluString('millisecond'),
             'payments' => $this->whenLoaded('payments', fn () => $this->payments->map(fn ($p) => [
                 'receipt_no' => $p->receipt_no,
                 'paid_at' => $p->paid_at?->toIso8601ZuluString('millisecond'),

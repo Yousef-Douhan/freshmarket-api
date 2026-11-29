@@ -197,4 +197,37 @@ class PaymentService
 
         return $plan;
     }
+
+    /**
+     * رد مبلغ للعميل من حساب نقد (إلغاء فاتورة أو مرتجع): حركة صندوق خارجة،
+     * وقيد مدين على حسابه يعادل الرصيد الدائن الذي نشأ من الإلغاء أو المرتجع.
+     */
+    public function refundToCustomer(
+        User $actor,
+        ?Device $device,
+        Customer $customer,
+        BigDecimal|string $amount,
+        int $cashAccountId,
+        string $sourceType,
+        int $sourceId,
+        string $description,
+        ?CarbonInterface $at = null,
+    ): void {
+        $amount = Money::round2($amount);
+        if (! $amount->isPositive()) {
+            return;
+        }
+
+        $this->cash->post(
+            $cashAccountId, PaymentDirection::Out, $amount, CashMovementType::Refund, $actor, $device,
+            $sourceType, $sourceId, $at, $description,
+        );
+
+        if (! $customer->is_walk_in) {
+            $this->ledger->postCustomer(
+                $customer, LedgerSource::PaymentReversal, $sourceId, $amount, '0',
+                $description, $actor, $device, $at,
+            );
+        }
+    }
 }

@@ -6,6 +6,12 @@ use App\Enums\PaymentStatus;
 use App\Enums\SaleStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Sales\StoreSaleRequest;
+use App\Http\Requests\Sales\StoreSaleReturnRequest;
+use App\Http\Requests\Sales\VoidSaleRequest;
+use App\Http\Resources\SaleReturnResource;
+use App\Models\SaleReturn;
+use App\Services\Sales\SaleReturnService;
+use App\Services\Sales\SaleVoidService;
 use App\Http\Resources\SaleResource;
 use App\Models\Sale;
 use App\Services\Auth\PinService;
@@ -62,7 +68,53 @@ class SaleController extends Controller
     {
         abort_if($sale->branch_id !== $request->user()->branch_id, 404);
 
-        return SaleResource::make($sale->load(['items', 'payments', 'cashier:id,name']));
+        return SaleResource::make($sale->load(['items', 'payments', 'returns', 'cashier:id,name']));
+    }
+
+    /**
+     * POST /api/v1/sales/{sale}/void
+     * Body: { reason, refund_method: cash|account }
+     */
+    public function void(VoidSaleRequest $request, Sale $sale, SaleVoidService $service): SaleResource
+    {
+        abort_if($sale->branch_id !== $request->user()->branch_id, 404);
+
+        $voided = $service->void(
+            $request->user(),
+            $request->attributes->get('device'),
+            $sale,
+            $request->validated('reason'),
+            $request->validated('refund_method'),
+        );
+
+        return SaleResource::make($voided->load(['items', 'payments', 'cashier:id,name']));
+    }
+
+    /**
+     * POST /api/v1/sales/{sale}/returns
+     * Body: { uuid?, reason, refund_method: cash|account, payment_method_id?, items: [{ sale_item_id, quantity, condition: resellable|damaged }] }
+     */
+    public function storeReturn(StoreSaleReturnRequest $request, Sale $sale, SaleReturnService $service): JsonResponse
+    {
+        abort_if($sale->branch_id !== $request->user()->branch_id, 404);
+
+        $uuid = $request->validated('uuid');
+        $alreadyExists = $uuid !== null && SaleReturn::query()->where('uuid', $uuid)->exists();
+
+        $return = $service->create(
+            $request->user(),
+            $request->attributes->get('device'),
+            $sale,
+            $request->validated('items'),
+            $request->validated('reason'),
+            $request->validated('refund_method'),
+            $request->filled('payment_method_id') ? $request->integer('payment_method_id') : null,
+            $uuid,
+        );
+
+        return SaleReturnResource::make($return->load(['items', 'sale.items']))
+            ->response()
+            ->setStatusCode($alreadyExists ? 200 : 201);
     }
 
     /**

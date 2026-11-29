@@ -44,6 +44,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         // البيع والدفعات
         Route::get('payment-methods', [PaymentController::class, 'methods'])->name('payment-methods.index');
         Route::apiResource('sales', SaleController::class)->only(['index', 'show', 'store']);
+        Route::post('sales/{sale}/void', [SaleController::class, 'void'])->name('sales.void');
+        Route::post('sales/{sale}/returns', [SaleController::class, 'storeReturn'])->name('sales.returns.store');
         Route::post('payments', [PaymentController::class, 'store'])->name('payments.store');
     });
 });

@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'subtotal', 'discount_type', 'discount_value', 'discount_amount', 'tax_amount', 'rounding_amount',
     'total', 'paid_amount', 'returned_amount', 'balance_due', 'cost_total', 'notes',
     'review_required', 'review_reasons', 'created_offline', 'synced_at',
+    'void_reason', 'voided_at', 'voided_by',
 ])]
 class Sale extends BaseModel
 {
@@ -79,6 +80,11 @@ class Sale extends BaseModel
     public function payments(): BelongsToMany
     {
         return $this->belongsToMany(Payment::class, 'payment_allocations')->withPivot('amount');
+    }
+
+    public function returns(): HasMany
+    {
+        return $this->hasMany(SaleReturn::class);
     }
 
     public function isVoided(): bool
