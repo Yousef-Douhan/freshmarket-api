@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\SaleController;
 use App\Http\Controllers\Api\V1\StockCountController;
 use App\Http\Controllers\Api\V1\SupplierController;
+use App\Http\Controllers\Api\V1\SyncController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -111,6 +112,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('cash-flow', [ReportController::class, 'cashFlow'])->name('cash-flow');
             Route::get('expenses', [ReportController::class, 'expenses'])->name('expenses');
         });
+
+        // المزامنة مع التطبيق دون إنترنت
+        Route::post('sync/push', [SyncController::class, 'push'])->name('sync.push');
+        Route::get('sync/pull', [SyncController::class, 'pull'])->name('sync.pull');
 
         // الإشعارات
         Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
