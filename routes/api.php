@@ -1,8 +1,11 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CashController;
+use App\Http\Controllers\Api\V1\CashShiftController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\CustomerController;
+use App\Http\Controllers\Api\V1\ExpenseController;
 use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\PaymentController;
@@ -71,6 +74,25 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::patch('stock-counts/{stockCount}/items', [StockCountController::class, 'record'])->name('stock-counts.record');
         Route::post('stock-counts/{stockCount}/approve', [StockCountController::class, 'approve'])->name('stock-counts.approve');
         Route::post('stock-counts/{stockCount}/cancel', [StockCountController::class, 'cancel'])->name('stock-counts.cancel');
+
+        // ورديات الصندوق
+        Route::get('cash-shifts/current', [CashShiftController::class, 'current'])->name('cash-shifts.current');
+        Route::get('cash-shifts', [CashShiftController::class, 'index'])->name('cash-shifts.index');
+        Route::post('cash-shifts', [CashShiftController::class, 'store'])->name('cash-shifts.store');
+        Route::get('cash-shifts/{cashShift}', [CashShiftController::class, 'show'])->name('cash-shifts.show');
+        Route::post('cash-shifts/{cashShift}/close', [CashShiftController::class, 'close'])->name('cash-shifts.close');
+
+        // الصندوق والحسابات
+        Route::get('cash-accounts', [CashController::class, 'accounts'])->name('cash-accounts.index');
+        Route::post('cash-accounts/transfer', [CashController::class, 'transfer'])->name('cash-accounts.transfer');
+        Route::get('cash-movements', [CashController::class, 'movements'])->name('cash-movements.index');
+        Route::post('cash-movements', [CashController::class, 'store'])->name('cash-movements.store');
+
+        // المصروفات
+        Route::get('expense-categories', [ExpenseController::class, 'categories'])->name('expense-categories.index');
+        Route::post('expense-categories', [ExpenseController::class, 'storeCategory'])->name('expense-categories.store');
+        Route::apiResource('expenses', ExpenseController::class)->only(['index', 'show', 'store']);
+        Route::post('expenses/{expense}/void', [ExpenseController::class, 'void'])->name('expenses.void');
 
         // الإشعارات
         Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');

@@ -43,6 +43,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'stock.approve_count' => 'اعتماد الجرد',
         'expenses.create' => 'تسجيل مصروف',
         'cash.shift' => 'فتح وإغلاق وردية الصندوق',
+        'cash.manage' => 'تحويلات الصندوق وسحب المالك وإلغاء المصروفات',
         'reports.financial' => 'التقارير المالية والأرباح',
         'reports.stock' => 'تقارير المخزون',
         'users.manage' => 'إدارة المستخدمين والأدوار',
