@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PriceController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\PurchaseController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\SaleController;
 use App\Http\Controllers\Api\V1\StockCountController;
 use App\Http\Controllers\Api\V1\SupplierController;
@@ -93,6 +94,23 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('expense-categories', [ExpenseController::class, 'storeCategory'])->name('expense-categories.store');
         Route::apiResource('expenses', ExpenseController::class)->only(['index', 'show', 'store']);
         Route::post('expenses/{expense}/void', [ExpenseController::class, 'void'])->name('expenses.void');
+
+        // لوحة التحكم والتقارير
+        Route::get('dashboard', [ReportController::class, 'dashboard'])->name('dashboard');
+        Route::prefix('reports')->name('reports.')->group(function (): void {
+            Route::get('sales-daily', [ReportController::class, 'salesDaily'])->name('sales-daily');
+            Route::get('sales-by-product', [ReportController::class, 'salesByProduct'])->name('sales-by-product');
+            Route::get('sales-by-category', [ReportController::class, 'salesByCategory'])->name('sales-by-category');
+            Route::get('profit-loss', [ReportController::class, 'profitLoss'])->name('profit-loss');
+            Route::get('purchases', [ReportController::class, 'purchases'])->name('purchases');
+            Route::get('customer-debts', [ReportController::class, 'customerDebts'])->name('customer-debts');
+            Route::get('supplier-debts', [ReportController::class, 'supplierDebts'])->name('supplier-debts');
+            Route::get('stock-value', [ReportController::class, 'stockValue'])->name('stock-value');
+            Route::get('wastage', [ReportController::class, 'wastage'])->name('wastage');
+            Route::get('price-changes', [ReportController::class, 'priceChanges'])->name('price-changes');
+            Route::get('cash-flow', [ReportController::class, 'cashFlow'])->name('cash-flow');
+            Route::get('expenses', [ReportController::class, 'expenses'])->name('expenses');
+        });
 
         // الإشعارات
         Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
