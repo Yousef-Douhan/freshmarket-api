@@ -26,4 +26,9 @@ class PaymentAllocation extends BaseModel
     {
         return $this->belongsTo(Sale::class);
     }
+
+    public function purchase(): BelongsTo
+    {
+        return $this->belongsTo(Purchase::class);
+    }
 }

@@ -36,6 +36,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'suppliers.manage' => 'إدارة الموردين',
         'suppliers.pay' => 'الدفع للموردين',
         'purchases.manage' => 'فواتير الشراء',
+        'purchases.void' => 'إلغاء فاتورة شراء',
         'stock.wastage' => 'تسجيل التالف',
         'stock.count' => 'الجرد',
         'stock.adjust' => 'تسوية المخزون',

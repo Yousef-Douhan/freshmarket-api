@@ -41,6 +41,7 @@ class StockService
         ?int $sourceId = null,
         ?CarbonInterface $movedAt = null,
         ?string $reason = null,
+        ?int $batchId = null,
     ): StockMovement {
         $qty = Money::of($quantity)->toScale(3, RoundingMode::HalfUp);
 
@@ -52,7 +53,7 @@ class StockService
             throw new BusinessRuleException('تكلفة الوحدة مطلوبة عند إدخال كمية للمخزون.');
         }
 
-        return DB::transaction(function () use ($product, $type, $qty, $actor, $device, $unitCost, $sourceType, $sourceId, $movedAt, $reason): StockMovement {
+        return DB::transaction(function () use ($product, $type, $qty, $actor, $device, $unitCost, $sourceType, $sourceId, $movedAt, $reason, $batchId): StockMovement {
             $level = $this->lockLevel($product);
             $oldQty = Money::of($level->quantity);
             $oldAvg = Money::of($level->avg_cost);
@@ -75,6 +76,7 @@ class StockService
             $movement = StockMovement::create([
                 'branch_id' => $product->branch_id,
                 'product_id' => $product->id,
+                'batch_id' => $batchId,
                 'movement_type' => $type,
                 'source_type' => $sourceType,
                 'source_id' => $sourceId,

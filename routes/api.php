@@ -6,7 +6,9 @@ use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PriceController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\PurchaseController;
 use App\Http\Controllers\Api\V1\SaleController;
+use App\Http\Controllers\Api\V1\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -47,5 +49,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('sales/{sale}/void', [SaleController::class, 'void'])->name('sales.void');
         Route::post('sales/{sale}/returns', [SaleController::class, 'storeReturn'])->name('sales.returns.store');
         Route::post('payments', [PaymentController::class, 'store'])->name('payments.store');
+
+        // الموردون والمشتريات
+        Route::get('suppliers/{supplier}/statement', [SupplierController::class, 'statement'])->name('suppliers.statement');
+        Route::apiResource('suppliers', SupplierController::class)->only(['index', 'show', 'store', 'update']);
+        Route::post('supplier-payments', [SupplierController::class, 'pay'])->name('supplier-payments.store');
+        Route::apiResource('purchases', PurchaseController::class)->only(['index', 'show', 'store']);
+        Route::post('purchases/{purchase}/void', [PurchaseController::class, 'void'])->name('purchases.void');
     });
 });

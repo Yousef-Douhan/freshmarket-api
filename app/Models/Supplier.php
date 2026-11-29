@@ -33,6 +33,21 @@ class Supplier extends BaseModel
         return $this->belongsTo(Branch::class);
     }
 
+    public function purchases(): HasMany
+    {
+        return $this->hasMany(Purchase::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function ledgerEntries(): HasMany
+    {
+        return $this->hasMany(PartyLedgerEntry::class);
+    }
+
     public function defaultForProducts(): HasMany
     {
         return $this->hasMany(Product::class, 'default_supplier_id');
