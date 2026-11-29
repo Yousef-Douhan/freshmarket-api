@@ -21,4 +21,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // أخطاء منطق الأعمال القادمة من الـ Services تُعاد 422 برسالة عربية وكود ثابت يفهمه التطبيق
+        $exceptions->render(fn (\App\Exceptions\NoPriceChangesException $e) => response()->json([
+            'message' => $e->getMessage(),
+            'code' => 'no_price_changes',
+        ], 422));
+
+        $exceptions->render(fn (\App\Exceptions\BusinessRuleException $e) => response()->json([
+            'message' => $e->getMessage(),
+            'code' => 'business_rule',
+        ], 422));
     })->create();

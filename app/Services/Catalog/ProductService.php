@@ -32,6 +32,7 @@ class ProductService
                 ...collect($data)->except('units')->all(),
                 'branch_id' => $actor->branch_id,
                 'sku' => $data['sku'] ?? $this->generateSku($actor->branch_id),
+                'min_stock_qty' => $data['min_stock_qty'] ?? 0,
                 'created_by' => $actor->id,
             ]);
 
@@ -50,7 +51,8 @@ class ProductService
                 $this->prices->apply($actor, $priceItems, PriceChangeMethod::Single, 'السعر الأولي', $device);
             }
 
-            return $product->load(['category', 'baseUnit', 'units.unit']);
+            // fresh() يقرأ القيم الافتراضية من قاعدة البيانات (version, is_active...) قبل إرجاعها
+            return $product->fresh(['category', 'baseUnit', 'units.unit']);
         });
     }
 
@@ -96,7 +98,7 @@ class ProductService
                 }
             }
 
-            return $product->load(['category', 'baseUnit', 'units.unit']);
+            return $product->fresh(['category', 'baseUnit', 'units.unit']);
         });
     }
 

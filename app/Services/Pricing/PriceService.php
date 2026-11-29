@@ -16,7 +16,7 @@ use DateTimeInterface;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
-use InvalidArgumentException;
+use App\Exceptions\BusinessRuleException;
 
 /**
  * المكان الوحيد الذي يغيّر الأسعار.
@@ -33,7 +33,7 @@ class PriceService
      * @param  list<PriceChangeItem>  $items
      *
      * @throws AuthorizationException إذا لم يملك المستخدم صلاحية prices.update
-     * @throws InvalidArgumentException إذا كان سعر غير صالح أو تكرر سطر
+     * @throws BusinessRuleException إذا كان سعر غير صالح أو تكرر سطر
      * @throws ModelNotFoundException إذا لم توجد وحدة منتج
      * @throws NoPriceChangesException إذا كانت كل الأسعار مساوية للحالية
      */
@@ -158,7 +158,7 @@ class PriceService
     private function validateItems(array $items): array
     {
         if ($items === []) {
-            throw new InvalidArgumentException('لا توجد أسعار لتغييرها.');
+            throw new BusinessRuleException('لا توجد أسعار لتغييرها.');
         }
 
         $seen = [];
@@ -166,12 +166,12 @@ class PriceService
 
         foreach ($items as $index => $item) {
             if (! $item instanceof PriceChangeItem) {
-                throw new InvalidArgumentException('كل سطر يجب أن يكون من نوع PriceChangeItem.');
+                throw new BusinessRuleException('كل سطر يجب أن يكون من نوع PriceChangeItem.');
             }
 
             $key = $item->productUnitId.':'.$item->type->value;
             if (isset($seen[$key])) {
-                throw new InvalidArgumentException("الوحدة {$item->productUnitId} مكررة لنفس نوع السعر.");
+                throw new BusinessRuleException("الوحدة {$item->productUnitId} مكررة لنفس نوع السعر.");
             }
             $seen[$key] = true;
 
@@ -179,11 +179,11 @@ class PriceService
                 // toScale بدون تقريب: سعر بثلاث منازل عشرية خطأ إدخال وليس شيئاً نقرّبه بصمت
                 $price = BigDecimal::of($item->newPrice)->toScale(2);
             } catch (MathException) {
-                throw new InvalidArgumentException("السعر \"{$item->newPrice}\" غير صالح (رقم بمنزلتين عشريتين كحد أقصى).");
+                throw new BusinessRuleException("السعر \"{$item->newPrice}\" غير صالح (رقم بمنزلتين عشريتين كحد أقصى).");
             }
 
             if ($price->isNegative()) {
-                throw new InvalidArgumentException('السعر لا يمكن أن يكون سالباً.');
+                throw new BusinessRuleException('السعر لا يمكن أن يكون سالباً.');
             }
 
             $prices[$index] = $price;

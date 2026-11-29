@@ -5,7 +5,7 @@ namespace App\Services\Pricing;
 use App\Enums\PriceType;
 use App\Models\ProductUnit;
 use Illuminate\Support\Collection;
-use InvalidArgumentException;
+use App\Exceptions\BusinessRuleException;
 
 /**
  * معاينة التحديث الجماعي قبل الحفظ (شاشة «أسعار اليوم»).
@@ -32,7 +32,7 @@ class PricePreviewService
         ?array $productUnitIds = null,
     ): Collection {
         if ($method === self::METHOD_COST_MARGIN && $type !== PriceType::Sale) {
-            throw new InvalidArgumentException('الهامش على التكلفة يُطبق على سعر البيع فقط.');
+            throw new BusinessRuleException('الهامش على التكلفة يُطبق على سعر البيع فقط.');
         }
 
         $column = $type === PriceType::Sale ? 'sale_price' : 'purchase_price';
@@ -55,7 +55,7 @@ class PricePreviewService
                     self::METHOD_PERCENT => PriceAdjuster::byPercent($current, $value, $roundStep),
                     self::METHOD_AMOUNT => PriceAdjuster::byAmount($current, $value, $roundStep),
                     self::METHOD_COST_MARGIN => PriceAdjuster::fromCostMargin((string) $unit->purchase_price, $value, $roundStep),
-                    default => throw new InvalidArgumentException("طريقة غير معروفة: {$method}"),
+                    default => throw new BusinessRuleException("طريقة غير معروفة: {$method}"),
                 };
 
                 return [
