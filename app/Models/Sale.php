@@ -6,6 +6,7 @@ use App\Enums\DiscountType;
 use App\Enums\PaymentStatus;
 use App\Enums\SaleStatus;
 use App\Models\Concerns\HasUuid;
+use App\Support\Money;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -83,5 +84,23 @@ class Sale extends BaseModel
     public function isVoided(): bool
     {
         return $this->status === SaleStatus::Voided;
+    }
+
+    /**
+     * يعيد حساب الرصيد المتبقي والحالة من paid_amount و returned_amount (لا يحفظ).
+     * الفاتورة بإجمالي صفر تُعتبر مدفوعة.
+     */
+    public function refreshPaymentState(): void
+    {
+        $total = Money::of($this->total);
+        $settled = Money::of($this->paid_amount)->plus(Money::of($this->returned_amount));
+        $balance = $total->minus($settled);
+
+        $this->balance_due = Money::str($balance);
+        $this->payment_status = match (true) {
+            $balance->isZero() => PaymentStatus::Paid,
+            $settled->isPositive() => PaymentStatus::Partial,
+            default => PaymentStatus::Unpaid,
+        };
     }
 }
