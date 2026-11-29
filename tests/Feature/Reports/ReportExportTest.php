@@ -19,6 +19,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Concerns\AuthenticatesApi;
 use Tests\Concerns\BuildsCatalog;
@@ -56,19 +57,28 @@ class ReportExportTest extends TestCase
         $this->actingAsDevice($this->manager);
     }
 
-    #[Test]
-    public function every_report_exports_to_pdf_and_excel(): void
+    /** @return iterable<string, array{string}> */
+    public static function reports(): iterable
     {
         foreach (array_keys(ReportTables::TITLES) as $report) {
-            $pdf = $this->getJson("/api/v1/reports/{$report}?from=2026-11-29&to=2026-11-29&format=pdf")->assertOk();
-            $this->assertSame('application/pdf', $pdf->headers->get('Content-Type'), $report);
-            $this->assertStringStartsWith('%PDF', $pdf->getContent(), $report);
-            $this->assertStringContainsString("{$report}_", $pdf->headers->get('Content-Disposition'));
-
-            $book = $this->workbook($this->getJson("/api/v1/reports/{$report}?from=2026-11-29&to=2026-11-29&format=xlsx")->assertOk());
-            $this->assertGreaterThanOrEqual(1, $book->getSheetCount(), $report);
-            $this->assertTrue($book->getSheet(0)->getRightToLeft(), $report);
+            yield $report => [$report];
         }
+    }
+
+    #[Test]
+    #[DataProvider('reports')]
+    public function the_report_exports_to_pdf_and_excel(string $report): void
+    {
+        $pdf = $this->getJson("/api/v1/reports/{$report}?from=2026-11-29&to=2026-11-29&format=pdf")->assertOk();
+        $this->assertSame('application/pdf', $pdf->headers->get('Content-Type'));
+        $this->assertStringStartsWith('%PDF', $pdf->getContent());
+        $this->assertStringContainsString("{$report}_", $pdf->headers->get('Content-Disposition'));
+        unset($pdf);
+
+        $book = $this->workbook($this->getJson("/api/v1/reports/{$report}?from=2026-11-29&to=2026-11-29&format=xlsx")->assertOk());
+        $this->assertGreaterThanOrEqual(1, $book->getSheetCount());
+        $this->assertTrue($book->getSheet(0)->getRightToLeft());
+        $book->disconnectWorksheets();
     }
 
     #[Test]

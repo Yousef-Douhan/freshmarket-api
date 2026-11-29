@@ -80,8 +80,13 @@ class ReportExporter
         $mpdf->SetTitle($title);
         $mpdf->SetHTMLFooter('<div style="font-size:8pt;color:#666;text-align:center">'.e($branch->name_ar).' - صفحة {PAGENO} من {nbpg}</div>');
         $mpdf->WriteHTML($this->html($tables, $sections, $title, $subtitle, $branch));
+        $content = $mpdf->Output($fileName, Destination::STRING_RETURN);
 
-        return response($mpdf->Output($fileName, Destination::STRING_RETURN), 200, [
+        // mPDF يحتفظ بمراجع دائرية (خطوط، جداول OTL): نحررها فوراً بدل انتظار جامع القمامة
+        unset($mpdf);
+        gc_collect_cycles();
+
+        return response($content, 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="'.$fileName.'"',
         ]);
@@ -161,6 +166,8 @@ class ReportExporter
         $path = tempnam(sys_get_temp_dir(), 'fm_xlsx_');
         (new Xlsx($book))->save($path);
         $book->disconnectWorksheets();
+        unset($book);
+        gc_collect_cycles();
 
         return response()->download($path, $fileName, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
