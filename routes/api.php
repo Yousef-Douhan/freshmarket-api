@@ -3,11 +3,14 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\CustomerController;
+use App\Http\Controllers\Api\V1\InventoryController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PriceController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\PurchaseController;
 use App\Http\Controllers\Api\V1\SaleController;
+use App\Http\Controllers\Api\V1\StockCountController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use Illuminate\Support\Facades\Route;
 
@@ -56,5 +59,22 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('supplier-payments', [SupplierController::class, 'pay'])->name('supplier-payments.store');
         Route::apiResource('purchases', PurchaseController::class)->only(['index', 'show', 'store']);
         Route::post('purchases/{purchase}/void', [PurchaseController::class, 'void'])->name('purchases.void');
+
+        // المخزون
+        Route::get('stock', [InventoryController::class, 'index'])->name('stock.index');
+        Route::get('stock/expiring', [InventoryController::class, 'expiring'])->name('stock.expiring');
+        Route::get('stock/{product}/movements', [InventoryController::class, 'movements'])->name('stock.movements');
+        Route::post('stock/wastage', [InventoryController::class, 'wastage'])->name('stock.wastage');
+        Route::post('stock/adjustments', [InventoryController::class, 'adjust'])->name('stock.adjust');
+        Route::post('stock-counts', [StockCountController::class, 'store'])->name('stock-counts.store');
+        Route::get('stock-counts/{stockCount}', [StockCountController::class, 'show'])->name('stock-counts.show');
+        Route::patch('stock-counts/{stockCount}/items', [StockCountController::class, 'record'])->name('stock-counts.record');
+        Route::post('stock-counts/{stockCount}/approve', [StockCountController::class, 'approve'])->name('stock-counts.approve');
+        Route::post('stock-counts/{stockCount}/cancel', [StockCountController::class, 'cancel'])->name('stock-counts.cancel');
+
+        // الإشعارات
+        Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+        Route::post('notifications/{id}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
     });
 });

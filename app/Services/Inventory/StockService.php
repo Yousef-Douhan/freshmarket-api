@@ -26,6 +26,8 @@ use Illuminate\Support\Facades\DB;
  */
 class StockService
 {
+    public function __construct(private readonly StockAlertService $alerts) {}
+
     /**
      * @param  BigDecimal|string  $quantity  موجبة = دخول، سالبة = خروج، بالوحدة الأساسية
      * @param  BigDecimal|string|null  $unitCost  إلزامية للدخول؛ للخروج اختيارية (الافتراضي: المتوسط الحالي)
@@ -98,6 +100,10 @@ class StockService
                 'last_movement_id' => $movement->id,
             ])->save();
 
+            if ($qty->isNegative()) {
+                $this->alerts->afterMovement($product, $oldQty, $newQty);
+            }
+
             return $movement;
         });
     }
@@ -130,6 +136,14 @@ class StockService
             ->where('product_id', $product->id)
             ->lockForUpdate()
             ->firstOrFail();
+    }
+
+    /** التكلفة الحالية للوحدة الأساسية: المتوسط المرجّح، أو سعر الشراء إن لم يكن هناك متوسط. */
+    public function currentCost(Product $product): BigDecimal
+    {
+        $avg = Money::of($this->levelOf($product)->avg_cost);
+
+        return $avg->isPositive() ? $avg->toScale(4, RoundingMode::HalfUp) : $this->fallbackCost($product);
     }
 
     /** لا توجد تكلفة معروفة (بيع قبل أي شراء): نستخدم سعر الشراء الحالي للوحدة الأساسية. */

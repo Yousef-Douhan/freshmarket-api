@@ -5,6 +5,7 @@ namespace App\Services\Sales;
 use App\Enums\DocumentType;
 use App\Enums\LedgerSource;
 use App\Enums\StockMovementType;
+use App\Enums\WastageReason;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Device;
 use App\Models\PaymentMethod;
@@ -15,6 +16,7 @@ use App\Models\SaleReturnItem;
 use App\Models\User;
 use App\Services\Documents\DocumentNumberService;
 use App\Services\Inventory\StockService;
+use App\Services\Inventory\WastageService;
 use App\Services\Ledger\PartyLedgerService;
 use App\Services\Payments\PaymentService;
 use App\Support\Money;
@@ -39,6 +41,7 @@ class SaleReturnService
         private readonly PartyLedgerService $ledger,
         private readonly PaymentService $payments,
         private readonly DocumentNumberService $numbers,
+        private readonly WastageService $wastage,
     ) {}
 
     /**
@@ -204,9 +207,10 @@ class SaleReturnService
                 );
 
                 if ($p['condition'] === 'damaged') {
-                    $this->stock->post(
-                        $item->product, StockMovementType::Wastage, $p['baseQty']->negated(), $actor, $device,
-                        $p['unitCost'], 'sale_return', $return->id, $now, "تالف من المرتجع {$return->return_no}",
+                    // يُسجَّل في سجل التالف حتى يظهر في تقرير الهدر؛ صلاحية المرتجع تكفي هنا
+                    $this->wastage->record(
+                        $actor, $device, $item->product, $p['baseQty'], WastageReason::ReturnedDamaged,
+                        "من المرتجع {$return->return_no}", null, $p['unitCost'], $return->id, $now, authorize: false,
                     );
                 }
             }
