@@ -7,7 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * فلترة التاريخ المشتركة لكل التقارير: ?from=YYYY-MM-DD&to=YYYY-MM-DD بتاريخ المحل المحلي.
- * بدونهما = اليوم. الصلاحية يفحصها ReportController لكل تقرير.
+ * بدونهما = اليوم. ?format=pdf|xlsx للتصدير (الافتراضي json). الصلاحية يفحصها ReportController لكل تقرير.
  */
 class ReportRequest extends FormRequest
 {
@@ -31,6 +31,7 @@ class ReportRequest extends FormRequest
             'limit' => ['nullable', 'integer', 'min:1', 'max:500'],
             'inactive_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
             'price_type' => ['nullable', 'in:sale,purchase'],
+            'format' => ['nullable', 'in:json,pdf,xlsx'],
         ];
     }
 
