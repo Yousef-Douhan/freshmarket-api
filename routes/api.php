@@ -2,10 +2,17 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CatalogController;
+use App\Http\Controllers\Api\V1\CustomerController;
+use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PriceController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\SaleController;
 use Illuminate\Support\Facades\Route;
 
+/*
+| كل الصلاحيات تُفحص داخل Form Requests أو بـ can: هنا.
+| القراءة العامة (منتجات، عملاء، فواتير) متاحة لكل مستخدم مسجّل لأن الكاشير يحتاجها.
+*/
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
     Route::post('auth/login', [AuthController::class, 'login'])
@@ -13,19 +20,30 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         ->name('auth.login');
 
     Route::middleware(['auth:sanctum', 'device.active', 'throttle:api'])->group(function (): void {
+        // الحساب
         Route::get('me', [AuthController::class, 'me'])->name('me');
+        Route::put('me/pin', [AuthController::class, 'setPin'])->name('me.pin');
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
 
-        // الكتالوج: القراءة لكل المستخدمين، والكتابة بصلاحية products.manage (داخل Form Requests)
+        // الكتالوج
         Route::get('categories', [CatalogController::class, 'categories'])->name('categories.index');
         Route::get('units', [CatalogController::class, 'units'])->name('units.index');
         Route::apiResource('products', ProductController::class)->only(['index', 'show', 'store', 'update']);
 
-        // الأسعار: بصلاحية prices.update (داخل Form Requests)
+        // الأسعار
         Route::post('prices/preview', [PriceController::class, 'preview'])->name('prices.preview');
         Route::post('prices', [PriceController::class, 'apply'])->name('prices.apply');
         Route::get('product-units/{productUnit}/price-history', [PriceController::class, 'history'])
             ->middleware('can:prices.update')
             ->name('prices.history');
+
+        // العملاء
+        Route::get('customers/{customer}/statement', [CustomerController::class, 'statement'])->name('customers.statement');
+        Route::apiResource('customers', CustomerController::class)->only(['index', 'show', 'store', 'update']);
+
+        // البيع والدفعات
+        Route::get('payment-methods', [PaymentController::class, 'methods'])->name('payment-methods.index');
+        Route::apiResource('sales', SaleController::class)->only(['index', 'show', 'store']);
+        Route::post('payments', [PaymentController::class, 'store'])->name('payments.store');
     });
 });

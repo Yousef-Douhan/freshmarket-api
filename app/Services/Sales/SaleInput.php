@@ -28,5 +28,7 @@ final readonly class SaleInput
         public bool $createdOffline = false,
         public ?int $approvedBy = null,
         public ?string $notes = null,
+        public bool $approvalVerified = true,  // false = الجهاز تحقق من PIN محلياً ولا يمكن للخادم إعادة التحقق
+
     ) {}
 }

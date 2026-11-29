@@ -44,6 +44,8 @@ use Illuminate\Support\Facades\DB;
  */
 class SaleService
 {
+    private bool $approvalVerified = true;
+
     public function __construct(
         private readonly StockService $stock,
         private readonly PartyLedgerService $ledger,
@@ -67,6 +69,11 @@ class SaleService
 
         $soldAt = $input->soldAt ?? now();
         $review = [];
+        // الموافقة غير المتحقق منها مقبولة فقط لفاتورة صدرت دون إنترنت
+        $this->approvalVerified = $input->approvalVerified;
+        if (! $input->approvalVerified && ! $input->createdOffline) {
+            throw new AuthorizationException('موافقة المدير تحتاج رمز PIN.');
+        }
         $approver = $input->approvedBy !== null ? User::query()->find($input->approvedBy) : null;
 
         return DB::transaction(function () use ($actor, $device, $input, $soldAt, &$review, $approver): Sale {
@@ -427,7 +434,15 @@ class SaleService
      */
     private function requirePermission(User $actor, ?User $approver, string $permission, string $reviewCode, bool $offline, array &$review, string $message): void
     {
-        if ($actor->can($permission) || ($approver !== null && $approver->is_active && $approver->can($permission))) {
+        if ($actor->can($permission)) {
+            return;
+        }
+
+        if ($approver !== null && $approver->is_active && $approver->can($permission)) {
+            if (! $this->approvalVerified) {
+                $review[] = ['code' => 'unverified_approval', 'permission' => $permission, 'approved_by' => $approver->id];
+            }
+
             return;
         }
 

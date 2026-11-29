@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Requests\Auth\SetPinRequest;
 use App\Http\Resources\DeviceResource;
 use App\Http\Resources\UserResource;
 use App\Services\Auth\LoginService;
+use App\Services\Auth\PinService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -51,5 +53,13 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()->delete();
 
         return response()->json(['message' => 'تم تسجيل الخروج.']);
+    }
+
+    /** PUT /api/v1/me/pin - تعيين أو تغيير رمز PIN (يتطلب كلمة المرور الحالية). */
+    public function setPin(SetPinRequest $request, PinService $pins): JsonResponse
+    {
+        $pins->set($request->user(), (string) $request->validated('pin'));
+
+        return response()->json(['message' => 'تم حفظ رمز PIN.']);
     }
 }
