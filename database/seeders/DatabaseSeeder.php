@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             BranchSeeder::class,
             UnitSeeder::class,
             CategorySeeder::class,
+            CashSetupSeeder::class,
             RolesAndPermissionsSeeder::class,
             AdminUserSeeder::class,
         ]);

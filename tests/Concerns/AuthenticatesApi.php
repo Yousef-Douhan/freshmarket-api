@@ -6,6 +6,7 @@ use App\Models\Device;
 use App\Models\User;
 use App\Services\Auth\DeviceRegistrar;
 use Database\Seeders\BranchSeeder;
+use Database\Seeders\CashSetupSeeder;
 use Database\Seeders\CategorySeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\UnitSeeder;
@@ -18,7 +19,7 @@ trait AuthenticatesApi
 {
     protected function seedBasics(): void
     {
-        $this->seed([BranchSeeder::class, UnitSeeder::class, CategorySeeder::class, RolesAndPermissionsSeeder::class]);
+        $this->seed([BranchSeeder::class, UnitSeeder::class, CategorySeeder::class, CashSetupSeeder::class, RolesAndPermissionsSeeder::class]);
     }
 
     protected function userWithRole(string $role): User
