@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from 'react-router';
 import { useAuth } from './auth/AuthContext';
 import { AppShell } from './layout/AppShell';
 import { homeFor } from './layout/nav';
+import { CustomerPage } from './pages/CustomerPage';
+import { CustomersPage } from './pages/CustomersPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { InvoicePage } from './pages/InvoicePage';
 import { InvoicesPage } from './pages/InvoicesPage';
@@ -35,8 +37,10 @@ export function App() {
             <Route path="/pos" element={<PosPage />} />
             <Route path="/invoices" element={<InvoicesPage />} />
             <Route path="/invoices/:id" element={<InvoicePage />} />
+            <Route path="/customers" element={<CustomersPage />} />
+            <Route path="/customers/:id" element={<CustomerPage />} />
             <Route path="/more" element={<MorePage />} />
-            {['/customers', '/cash', '/stock', '/purchases', '/products', '/prices'].map((path) => (
+            {['/cash', '/stock', '/purchases', '/products', '/prices'].map((path) => (
               <Route key={path} path={path} element={<SoonPage />} />
             ))}
             <Route path="*" element={<Navigate to={home} replace />} />

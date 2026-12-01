@@ -7,6 +7,7 @@ import { registerPwa } from './pwa/pwa';
 import '../css/app.css';
 import '../css/pos.css';
 import '../css/invoices.css';
+import '../css/customers.css';
 
 registerPwa();
 

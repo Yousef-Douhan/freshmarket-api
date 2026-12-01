@@ -1,0 +1,220 @@
+/* ============ العملاء ============ */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.switch input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+.table tr.clickable {
+  cursor: pointer;
+}
+.credit {
+  color: var(--success);
+}
+.input.plain {
+  padding: 0 14px;
+}
+.big-input {
+  height: 58px;
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 700;
+  text-align: right;
+}
+.two-cols {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.balance-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.balance-strip strong {
+  font-family: var(--font-head);
+  font-size: 20px;
+}
+.foot-row {
+  display: flex;
+  gap: 8px;
+}
+.foot-row .grow {
+  flex: 1;
+}
+.radio-cards.inline {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+.radio-cards.inline label {
+  grid-template-columns: auto 1fr;
+}
+.radio-cards.inline label input {
+  grid-row: auto;
+}
+
+.cust-cards {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 16px;
+}
+.cust-cards .small-hero {
+  grid-column: span 2;
+  padding: 20px;
+}
+.small-hero .value {
+  margin-bottom: 8px;
+}
+.small-hero.credit {
+  background: var(--success);
+}
+@media (min-width: 900px) {
+  .cust-cards {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+  .cust-cards .small-hero {
+    grid-column: auto;
+  }
+}
+.limit {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--on-primary-muted);
+}
+.limit-bar {
+  height: 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+.limit-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 8px;
+  background: #7cc36a;
+}
+.limit-bar span.near {
+  background: #f5b84b;
+}
+.limit-bar span.over {
+  background: var(--accent);
+}
+
+.panel-head.wrap {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.range {
+  display: flex;
+  gap: 8px;
+}
+.range .date-field {
+  flex: none;
+  width: 170px;
+}
+@media (max-width: 480px) {
+  .range {
+    width: 100%;
+  }
+  .range .date-field {
+    flex: 1;
+    width: auto;
+  }
+}
+.table-scroll {
+  overflow-x: auto;
+  margin: 0 -18px -18px;
+}
+.ledger.dim {
+  opacity: 0.5;
+}
+.ledger tr.opening td {
+  background: var(--surface-2);
+  font-weight: 600;
+}
+.ledger tfoot td {
+  padding: 14px 16px;
+  background: var(--primary-soft);
+  font-weight: 700;
+  border-top: 2px solid var(--primary);
+}
+.center-cell {
+  text-align: center !important;
+  padding: 28px !important;
+}
+.print-only {
+  display: none;
+}
+@media (max-width: 760px) {
+  .ledger tfoot tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .ledger tfoot td[colspan] {
+    grid-column: span 2;
+  }
+  .table-scroll {
+    margin: 0;
+  }
+}
+
+@media print {
+  .print-sheet,
+  .print-sheet * {
+    visibility: visible;
+  }
+  .print-sheet {
+    position: absolute;
+    inset: 0 0 auto 0;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  .print-sheet .no-print {
+    display: none;
+  }
+  .print-sheet .print-only {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+  .print-sheet .table-scroll {
+    margin: 0;
+    overflow: visible;
+  }
+  .print-sheet .table th,
+  .print-sheet .table td {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .print-sheet a {
+    color: #000;
+    text-decoration: none;
+  }
+  /* إيصال الدفعة مفتوح: يُطبع الإيصال وحده */
+  body:has(.modal .receipt) .print-sheet,
+  body:has(.modal .receipt) .print-sheet * {
+    visibility: hidden;
+  }
+}
