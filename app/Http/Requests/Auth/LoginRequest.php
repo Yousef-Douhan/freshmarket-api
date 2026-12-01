@@ -20,7 +20,7 @@ class LoginRequest extends FormRequest
             'device' => ['required', 'array'],
             'device.uuid' => ['required', 'uuid'],
             'device.name' => ['required', 'string', 'max:100'],
-            'device.platform' => ['nullable', 'string', 'in:android,ios'],
+            'device.platform' => ['nullable', 'string', 'in:android,ios,web'],
             'device.app_version' => ['nullable', 'string', 'max:20'],
         ];
     }
