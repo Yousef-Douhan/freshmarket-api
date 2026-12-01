@@ -44,6 +44,8 @@ export interface ApiClient {
   get<T = Record<string, unknown>>(path: string, query?: Query): Promise<T>;
   post<T = Record<string, unknown>>(path: string, body?: unknown): Promise<T>;
   put<T = Record<string, unknown>>(path: string, body?: unknown): Promise<T>;
+  /** multipart/form-data (رفع صورة مثلاً). المتصفح يضع Content-Type بنفسه. */
+  postForm<T = Record<string, unknown>>(path: string, form: FormData): Promise<T>;
 }
 
 interface ClientOptions {
@@ -68,15 +70,16 @@ export function createApi({ serverUrl, token, onUnauthenticated, timeoutMs = 30_
 
     let response: Response;
     try {
+      const isForm = body instanceof FormData;
       response = await fetch(url, {
         method,
         signal: controller.signal,
         headers: {
           Accept: 'application/json',
-          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+          ...(body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}),
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: body !== undefined ? JSON.stringify(body) : undefined,
+        body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
       });
     } catch {
       throw new ApiError('تعذر الاتصال بالخادم. تحقق من الإنترنت أو عنوان الخادم.', 0);
@@ -97,6 +100,7 @@ export function createApi({ serverUrl, token, onUnauthenticated, timeoutMs = 30_
     get: (path, query) => send('GET', path, query),
     post: (path, body) => send('POST', path, undefined, body ?? {}),
     put: (path, body) => send('PUT', path, undefined, body ?? {}),
+    postForm: (path, form) => send('POST', path, undefined, form),
   };
 }
 
