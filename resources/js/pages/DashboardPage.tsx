@@ -3,6 +3,8 @@ import { useSession } from '../auth/AuthContext';
 import { can } from '../auth/session';
 import { Icon, type IconName } from '../components/Icon';
 import { ApiError } from '../lib/api';
+import { InstallCard } from '../pwa/InstallCard';
+import { useInstall } from '../pwa/pwa';
 import { fromIsoDate, fullDate, greeting, weekday } from '../lib/dates';
 import { illustrationUrl, tintFor } from '../lib/illustrations';
 import { formatMoney, formatQty, parse, ZERO } from '../lib/money';
@@ -67,6 +69,8 @@ export function DashboardPage() {
           تحديث
         </button>
       </div>
+
+      <InstallPrompt />
 
       {error && (
         <div className="alert alert-warning" role="alert" style={{ marginBottom: 16 }}>
@@ -246,6 +250,17 @@ function DashboardSkeleton() {
       <div className="skeleton span-4" style={{ height: 170 }} />
       <div className="skeleton" style={{ height: 110 }} />
       <div className="skeleton span-8" style={{ height: 240 }} />
+    </div>
+  );
+}
+
+/** على الرئيسية تظهر بطاقة التثبيت فقط إن كان التثبيت ممكناً ولم يتم بعد (لا رسالة "مثبّت" هنا). */
+function InstallPrompt() {
+  const { canInstall, installed } = useInstall();
+  if (installed || !canInstall) return null;
+  return (
+    <div style={{ marginBottom: 16 }}>
+      <InstallCard />
     </div>
   );
 }

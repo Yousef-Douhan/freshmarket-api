@@ -105,8 +105,8 @@ export function CartPanel({ onClose }: { onClose?: () => void }) {
                   </span>
                   <span className="grow">
                     <strong>{l.productName}</strong>
-                    <small className="muted num">
-                      {formatQty(l.quantity)} {unitShort(l.unit)} × {formatMoney(unitPrice(l))}
+                    <small className="muted">
+                      <span className="num">{formatQty(l.quantity)}</span> {unitShort(l.unit)} × <span className="num">{formatMoney(unitPrice(l))}</span>
                     </small>
                   </span>
                   <span className="num line-total">{formatMoney(lineTotal(l))}</span>

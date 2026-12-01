@@ -3,8 +3,11 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { App } from './Root';
 import { AuthProvider } from './auth/AuthContext';
+import { registerPwa } from './pwa/pwa';
 import '../css/app.css';
 import '../css/pos.css';
+
+registerPwa();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

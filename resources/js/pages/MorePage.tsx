@@ -1,6 +1,7 @@
 import { useSession, APP_VERSION } from '../auth/AuthContext';
 import { useSafeLogout } from '../layout/useSafeLogout';
 import { Icon } from '../components/Icon';
+import { InstallCard } from '../pwa/InstallCard';
 
 export function MorePage() {
   const { session } = useSession();
@@ -22,6 +23,9 @@ export function MorePage() {
     <>
       <div className="page-head">
         <h1>المزيد</h1>
+      </div>
+      <div style={{ maxWidth: 640, marginBottom: 16 }}>
+        <InstallCard />
       </div>
       <section className="card panel" style={{ maxWidth: 640 }}>
         {rows.map(([label, value]) => (

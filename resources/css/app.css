@@ -831,3 +831,37 @@ a {
     transition: none !important;
   }
 }
+
+/* ============ بطاقة تثبيت التطبيق ============ */
+.install-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.install-card img {
+  border-radius: 12px;
+  flex: none;
+}
+.install-card .grow {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.45;
+}
+.install-card small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.install-card.done {
+  color: var(--success);
+  font-weight: 600;
+  box-shadow: none;
+  background: var(--primary-soft);
+  border-color: transparent;
+}
