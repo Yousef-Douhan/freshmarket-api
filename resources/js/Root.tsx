@@ -11,6 +11,9 @@ import { InvoicesPage } from './pages/InvoicesPage';
 import { LoginPage } from './pages/LoginPage';
 import { MorePage } from './pages/MorePage';
 import { PosPage } from './pages/PosPage';
+import { PricesPage } from './pages/PricesPage';
+import { ProductFormPage } from './pages/ProductFormPage';
+import { ProductsPage } from './pages/ProductsPage';
 import { SoonPage } from './pages/SoonPage';
 import { CartProvider } from './pos/cart';
 import { SyncProvider } from './sync/SyncContext';
@@ -41,8 +44,11 @@ export function App() {
             <Route path="/customers" element={<CustomersPage />} />
             <Route path="/customers/:id" element={<CustomerPage />} />
             <Route path="/cash" element={<CashPage />} />
+            <Route path="/products" element={<ProductsPage />} />
+            <Route path="/products/:id" element={<ProductFormPage />} />
+            <Route path="/prices" element={<PricesPage />} />
             <Route path="/more" element={<MorePage />} />
-            {['/stock', '/purchases', '/products', '/prices'].map((path) => (
+            {['/stock', '/purchases'].map((path) => (
               <Route key={path} path={path} element={<SoonPage />} />
             ))}
             <Route path="*" element={<Navigate to={home} replace />} />

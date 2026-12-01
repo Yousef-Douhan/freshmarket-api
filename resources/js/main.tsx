@@ -9,6 +9,7 @@ import '../css/pos.css';
 import '../css/invoices.css';
 import '../css/customers.css';
 import '../css/cash.css';
+import '../css/products.css';
 
 registerPwa();
 
