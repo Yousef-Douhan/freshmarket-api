@@ -6,6 +6,7 @@ import { AuthProvider } from './auth/AuthContext';
 import { registerPwa } from './pwa/pwa';
 import '../css/app.css';
 import '../css/pos.css';
+import '../css/invoices.css';
 
 registerPwa();
 

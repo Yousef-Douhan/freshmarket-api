@@ -3,6 +3,8 @@ import { useAuth } from './auth/AuthContext';
 import { AppShell } from './layout/AppShell';
 import { homeFor } from './layout/nav';
 import { DashboardPage } from './pages/DashboardPage';
+import { InvoicePage } from './pages/InvoicePage';
+import { InvoicesPage } from './pages/InvoicesPage';
 import { LoginPage } from './pages/LoginPage';
 import { MorePage } from './pages/MorePage';
 import { PosPage } from './pages/PosPage';
@@ -31,8 +33,10 @@ export function App() {
           <Route element={<AppShell />}>
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/pos" element={<PosPage />} />
+            <Route path="/invoices" element={<InvoicesPage />} />
+            <Route path="/invoices/:id" element={<InvoicePage />} />
             <Route path="/more" element={<MorePage />} />
-            {['/invoices', '/customers', '/cash', '/stock', '/purchases', '/products', '/prices'].map((path) => (
+            {['/customers', '/cash', '/stock', '/purchases', '/products', '/prices'].map((path) => (
               <Route key={path} path={path} element={<SoonPage />} />
             ))}
             <Route path="*" element={<Navigate to={home} replace />} />
