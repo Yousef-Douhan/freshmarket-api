@@ -2,18 +2,17 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    /**
-     * A basic test example.
-     */
-    public function test_the_application_returns_a_successful_response(): void
+    /** الصفحة الرئيسية وأي عنوان للواجهة يعرضان صفحة React نفسها، والـ API لا يتأثر. */
+    public function test_web_routes_serve_the_spa(): void
     {
-        $response = $this->get('/');
+        $this->withoutVite();
 
-        $response->assertStatus(200);
+        $this->get('/')->assertOk()->assertSee('<div id="root"></div>', false);
+        $this->get('/pos')->assertOk()->assertSee('<div id="root"></div>', false);
+        $this->getJson('/api/v1/dashboard')->assertUnauthorized();
     }
 }
