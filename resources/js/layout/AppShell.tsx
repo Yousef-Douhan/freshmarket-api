@@ -1,6 +1,8 @@
 import { NavLink, Outlet } from 'react-router';
-import { useAuth, useSession } from '../auth/AuthContext';
+import { useSession } from '../auth/AuthContext';
 import { Icon, Logo } from '../components/Icon';
+import { SyncPill } from '../sync/SyncPill';
+import { useSafeLogout } from './useSafeLogout';
 import { navFor } from './nav';
 
 /**
@@ -10,7 +12,7 @@ import { navFor } from './nav';
  */
 export function AppShell() {
   const { session } = useSession();
-  const { logout } = useAuth();
+  const logout = useSafeLogout();
   const { primary, all } = navFor(session.user);
   const initial = Array.from(session.user.name)[0] ?? '؟';
 
@@ -52,9 +54,7 @@ export function AppShell() {
             <Logo size={34} />
             FreshMarket
           </div>
-          <span className="muted" style={{ fontSize: 13 }}>
-            {session.user.name}
-          </span>
+          <SyncPill />
         </header>
 
         <main className="main">

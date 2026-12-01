@@ -5,7 +5,10 @@ import { homeFor } from './layout/nav';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { MorePage } from './pages/MorePage';
+import { PosPage } from './pages/PosPage';
 import { SoonPage } from './pages/SoonPage';
+import { CartProvider } from './pos/cart';
+import { SyncProvider } from './sync/SyncContext';
 
 export function App() {
   const { session } = useAuth();
@@ -20,16 +23,22 @@ export function App() {
   }
 
   const home = homeFor(session.user);
+  // المزامنة والسلة فوق كل الصفحات: الانتقال بين الصفحات لا يوقف المزامنة ولا يفرّغ السلة
   return (
-    <Routes>
-      <Route element={<AppShell />}>
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/more" element={<MorePage />} />
-        {['/pos', '/invoices', '/customers', '/cash', '/stock', '/purchases', '/products', '/prices'].map((path) => (
-          <Route key={path} path={path} element={<SoonPage />} />
-        ))}
-        <Route path="*" element={<Navigate to={home} replace />} />
-      </Route>
-    </Routes>
+    <SyncProvider>
+      <CartProvider>
+        <Routes>
+          <Route element={<AppShell />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/pos" element={<PosPage />} />
+            <Route path="/more" element={<MorePage />} />
+            {['/invoices', '/customers', '/cash', '/stock', '/purchases', '/products', '/prices'].map((path) => (
+              <Route key={path} path={path} element={<SoonPage />} />
+            ))}
+            <Route path="*" element={<Navigate to={home} replace />} />
+          </Route>
+        </Routes>
+      </CartProvider>
+    </SyncProvider>
   );
 }

@@ -4,6 +4,7 @@ import { can } from '../auth/session';
 import { Icon, type IconName } from '../components/Icon';
 import { ApiError } from '../lib/api';
 import { fromIsoDate, fullDate, greeting, weekday } from '../lib/dates';
+import { illustrationUrl, tintFor } from '../lib/illustrations';
 import { formatMoney, formatQty, parse, ZERO } from '../lib/money';
 
 interface Dashboard {
@@ -182,8 +183,8 @@ function DashboardBody({ data, financial }: { data: Dashboard; financial: boolea
           ) : (
             data.top_products_today.map((p) => (
               <div className="list-row" key={p.product_id}>
-                <span className="lead" style={{ background: 'var(--surface-2)' }}>
-                  <img src={`/illus/${illustrationFor(p.product_name_ar)}.svg`} alt="" />
+                <span className="lead" style={{ background: tintFor(p.product_name_ar) }}>
+                  <img src={illustrationUrl(p.product_name_ar)} alt="" />
                 </span>
                 <div className="grow">
                   <div className="title">{p.product_name_ar}</div>
@@ -247,17 +248,4 @@ function DashboardSkeleton() {
       <div className="skeleton span-8" style={{ height: 240 }} />
     </div>
   );
-}
-
-const ILLUSTRATIONS: [string, string][] = [
-  ['طماطم', 'tomato'], ['بندورة', 'tomato'], ['خيار', 'cucumber'], ['بطاطا', 'potato'], ['بصل', 'onion'],
-  ['كوسا', 'zucchini'], ['باذنجان', 'eggplant'], ['فلفل', 'pepper'], ['جزر', 'carrot'], ['ليمون', 'lemon'],
-  ['ثوم', 'garlic'], ['موز', 'banana'], ['تفاح', 'apple'], ['برتقال', 'orange'], ['عنب', 'grapes'],
-  ['فراولة', 'strawberry'], ['بطيخ', 'watermelon'], ['مانجا', 'mango'], ['مانجو', 'mango'], ['نعناع', 'mint'],
-  ['بقدونس', 'parsley'], ['خس', 'lettuce'],
-];
-
-/** رسمة المنتج من اسمه العربي، وإن لم تُعرف فرسمة عامة. */
-export function illustrationFor(name: string): string {
-  return ILLUSTRATIONS.find(([key]) => name.includes(key))?.[1] ?? 'lettuce';
 }

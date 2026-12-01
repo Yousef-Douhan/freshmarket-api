@@ -1,9 +1,10 @@
-import { useAuth, useSession, APP_VERSION } from '../auth/AuthContext';
+import { useSession, APP_VERSION } from '../auth/AuthContext';
+import { useSafeLogout } from '../layout/useSafeLogout';
 import { Icon } from '../components/Icon';
 
 export function MorePage() {
   const { session } = useSession();
-  const { logout } = useAuth();
+  const logout = useSafeLogout();
   const u = session.user;
 
   const rows: [string, string][] = [
