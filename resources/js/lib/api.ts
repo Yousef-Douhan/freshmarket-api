@@ -44,6 +44,7 @@ export interface ApiClient {
   get<T = Record<string, unknown>>(path: string, query?: Query): Promise<T>;
   post<T = Record<string, unknown>>(path: string, body?: unknown): Promise<T>;
   put<T = Record<string, unknown>>(path: string, body?: unknown): Promise<T>;
+  patch<T = Record<string, unknown>>(path: string, body?: unknown): Promise<T>;
   /** multipart/form-data (رفع صورة مثلاً). المتصفح يضع Content-Type بنفسه. */
   postForm<T = Record<string, unknown>>(path: string, form: FormData): Promise<T>;
 }
@@ -100,6 +101,7 @@ export function createApi({ serverUrl, token, onUnauthenticated, timeoutMs = 30_
     get: (path, query) => send('GET', path, query),
     post: (path, body) => send('POST', path, undefined, body ?? {}),
     put: (path, body) => send('PUT', path, undefined, body ?? {}),
+    patch: (path, body) => send('PATCH', path, undefined, body ?? {}),
     postForm: (path, form) => send('POST', path, undefined, form),
   };
 }

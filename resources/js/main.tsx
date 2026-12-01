@@ -10,6 +10,7 @@ import '../css/invoices.css';
 import '../css/customers.css';
 import '../css/cash.css';
 import '../css/products.css';
+import '../css/stock.css';
 
 registerPwa();
 
