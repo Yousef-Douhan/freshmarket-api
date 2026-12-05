@@ -52,7 +52,10 @@ export interface ProductUnit {
   conversion_factor: string;
   barcode: string | null;
   sale_price: string;
+  /** يصل فقط لمن يملك صلاحية رؤية التكلفة أو الشراء. */
+  purchase_price?: string | null;
   is_default_sale: boolean;
+  is_default_purchase?: boolean;
   is_active: boolean;
   updated_at: string;
 }

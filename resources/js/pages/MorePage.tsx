@@ -1,4 +1,6 @@
+import { Link } from 'react-router';
 import { useSession, APP_VERSION } from '../auth/AuthContext';
+import { navFor } from '../layout/nav';
 import { useSafeLogout } from '../layout/useSafeLogout';
 import { Icon } from '../components/Icon';
 import { InstallCard } from '../pwa/InstallCard';
@@ -7,6 +9,9 @@ export function MorePage() {
   const { session } = useSession();
   const logout = useSafeLogout();
   const u = session.user;
+  const { primary, all } = navFor(u);
+  // الصفحات التي لا تظهر في الشريط السفلي على الجوال
+  const extra = all.filter((item) => item.to !== '/more' && !primary.some((p) => p.to === item.to));
 
   const rows: [string, string][] = [
     ['الاسم', u.name],
@@ -24,6 +29,18 @@ export function MorePage() {
       <div className="page-head">
         <h1>المزيد</h1>
       </div>
+      {extra.length > 0 && (
+        <nav className="more-links" aria-label="باقي الصفحات">
+          {extra.map((item) => (
+            <Link key={item.to} to={item.to} className="card more-link">
+              <span className="more-icon">
+                <Icon name={item.icon} />
+              </span>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      )}
       <div style={{ maxWidth: 640, marginBottom: 16 }}>
         <InstallCard />
       </div>

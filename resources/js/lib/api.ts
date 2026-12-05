@@ -45,8 +45,11 @@ export interface ApiClient {
   post<T = Record<string, unknown>>(path: string, body?: unknown): Promise<T>;
   put<T = Record<string, unknown>>(path: string, body?: unknown): Promise<T>;
   patch<T = Record<string, unknown>>(path: string, body?: unknown): Promise<T>;
+  delete<T = Record<string, unknown>>(path: string): Promise<T>;
   /** multipart/form-data (رفع صورة مثلاً). المتصفح يضع Content-Type بنفسه. */
   postForm<T = Record<string, unknown>>(path: string, form: FormData): Promise<T>;
+  /** تنزيل ملف (PDF أو Excel): يعيد المحتوى واسم الملف من Content-Disposition. */
+  download(path: string, query?: Query): Promise<{ blob: Blob; filename: string | null }>;
 }
 
 interface ClientOptions {
@@ -97,13 +100,55 @@ export function createApi({ serverUrl, token, onUnauthenticated, timeoutMs = 30_
     throw error;
   }
 
+  async function download(path: string, query?: Query): Promise<{ blob: Blob; filename: string | null }> {
+    const url = new URL(base + path);
+    for (const [key, value] of Object.entries(query ?? {})) {
+      if (value !== null && value !== undefined) url.searchParams.set(key, String(value));
+    }
+
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      });
+    } catch {
+      throw new ApiError('تعذر الاتصال بالخادم. تحقق من الإنترنت أو عنوان الخادم.', 0);
+    }
+
+    if (!response.ok) {
+      const payload = ((await response.json().catch(() => null)) ?? {}) as { message?: string; errors?: Record<string, string[]> };
+      const error = new ApiError(messageFor(response.status, payload.message), response.status, payload.errors ?? {});
+      if (error.isUnauthenticated) onUnauthenticated?.();
+      throw error;
+    }
+
+    return { blob: await response.blob(), filename: filenameFrom(response.headers.get('Content-Disposition')) };
+  }
+
   return {
+    download,
     get: (path, query) => send('GET', path, query),
     post: (path, body) => send('POST', path, undefined, body ?? {}),
     put: (path, body) => send('PUT', path, undefined, body ?? {}),
     patch: (path, body) => send('PATCH', path, undefined, body ?? {}),
+    delete: (path) => send('DELETE', path),
     postForm: (path, form) => send('POST', path, undefined, form),
   };
+}
+
+/** attachment; filename*=UTF-8''... أو filename="..." */
+function filenameFrom(header: string | null): string | null {
+  if (!header) return null;
+  const star = /filename\*=UTF-8''([^;]+)/i.exec(header);
+  if (star) {
+    try {
+      return decodeURIComponent(star[1].trim());
+    } catch {
+      // نكمل للاسم العادي
+    }
+  }
+  const plain = /filename="?([^";]+)"?/i.exec(header);
+  return plain ? plain[1].trim() : null;
 }
 
 function messageFor(status: number, serverMessage?: string): string {

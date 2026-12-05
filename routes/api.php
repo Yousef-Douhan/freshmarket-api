@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CashController;
 use App\Http\Controllers\Api\V1\CashShiftController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\CustomerController;
+use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\ExpenseController;
 use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\NotificationController;
@@ -17,6 +19,7 @@ use App\Http\Controllers\Api\V1\SaleController;
 use App\Http\Controllers\Api\V1\StockCountController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\SyncController;
+use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -26,10 +29,10 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
     Route::post('auth/login', [AuthController::class, 'login'])
-        ->middleware('throttle:login')
+        ->middleware(['throttle:login', 'audit'])
         ->name('auth.login');
 
-    Route::middleware(['auth:sanctum', 'device.active', 'throttle:api'])->group(function (): void {
+    Route::middleware(['auth:sanctum', 'device.active', 'throttle:api', 'audit'])->group(function (): void {
         // الحساب
         Route::get('me', [AuthController::class, 'me'])->name('me');
         Route::put('me/pin', [AuthController::class, 'setPin'])->name('me.pin');
@@ -39,6 +42,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('categories', [CatalogController::class, 'categories'])->name('categories.index');
         Route::get('units', [CatalogController::class, 'units'])->name('units.index');
         Route::apiResource('products', ProductController::class)->only(['index', 'show', 'store', 'update']);
+        Route::post('products/{product}/image', [ProductController::class, 'uploadImage'])->name('products.image.store');
+        Route::delete('products/{product}/image', [ProductController::class, 'deleteImage'])->name('products.image.destroy');
 
         // الأسعار
         Route::post('prices/preview', [PriceController::class, 'preview'])->name('prices.preview');
@@ -112,6 +117,17 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('cash-flow', [ReportController::class, 'cashFlow'])->name('cash-flow');
             Route::get('expenses', [ReportController::class, 'expenses'])->name('expenses');
         });
+
+        // المستخدمون والأجهزة (users.manage)
+        Route::get('roles', [UserController::class, 'roles'])->name('roles.index');
+        Route::get('users', [UserController::class, 'index'])->name('users.index');
+        Route::post('users', [UserController::class, 'store'])->name('users.store');
+        Route::patch('users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::put('users/{user}/password', [UserController::class, 'password'])->name('users.password');
+        Route::get('devices', [DeviceController::class, 'index'])->name('devices.index');
+        Route::post('devices/{device}/revoke', [DeviceController::class, 'revoke'])->name('devices.revoke');
+        Route::post('devices/{device}/restore', [DeviceController::class, 'restore'])->name('devices.restore');
+        Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
 
         // المزامنة مع التطبيق دون إنترنت
         Route::post('sync/push', [SyncController::class, 'push'])->name('sync.push');

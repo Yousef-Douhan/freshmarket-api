@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { useSession } from '../auth/AuthContext';
 import { can } from '../auth/session';
 import { Icon } from '../components/Icon';
+import { Modal } from '../components/Modal';
 import { ApiError } from '../lib/api';
 import { dateTime } from '../lib/dates';
 import { illustrationUrl, tintFor } from '../lib/illustrations';
@@ -25,6 +26,7 @@ export function StockCountPage() {
   const [busy, setBusy] = useState<'save' | 'approve' | 'cancel' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -33,7 +35,7 @@ export function StockCountPage() {
       const init: Record<number, string> = {};
       for (const i of res.data.items ?? []) if (i.counted_qty !== null) init[i.product_id] = formatQty(i.counted_qty);
       setCounted(init);
-      if (res.data.status !== 'in_progress') forget();
+      if (res.data.status !== 'draft') forget();
     } catch (e) {
       setError(e instanceof ApiError ? (e.isOffline ? 'الجرد يحتاج اتصالاً بالخادم.' : e.message) : 'تعذر التحميل.');
     }
@@ -74,6 +76,7 @@ export function StockCountPage() {
   }
 
   async function approve() {
+    setConfirming(false);
     if (!count || !(await save())) return;
     setBusy('approve');
     try {
@@ -114,9 +117,20 @@ export function StockCountPage() {
     );
   }
 
-  const open = count.status === 'in_progress';
+  const open = count.status === 'draft';
   const items = count.items ?? [];
   const done = items.filter((i) => (counted[i.product_id] ?? '') !== '').length;
+  // ملخص يظهر في رسالة التأكيد قبل الاعتماد
+  const summary = { match: 0, short: 0, over: 0 };
+  for (const i of items) {
+    const v = counted[i.product_id];
+    const q = v !== undefined && v !== '' ? tryParse(v) : null;
+    if (!q) continue;
+    const diff = q.minus(parse(i.expected_qty));
+    if (diff.isZero()) summary.match++;
+    else if (diff.isNegative()) summary.short++;
+    else summary.over++;
+  }
   const shown = onlyLeft ? items.filter((i) => (counted[i.product_id] ?? '') === '') : items;
 
   return (
@@ -152,7 +166,7 @@ export function StockCountPage() {
                 {busy === 'save' ? <span className="spinner" /> : 'حفظ'}
               </button>
               {can(session.user, 'stock.approve_count') && (
-                <button type="button" className="btn btn-accent" disabled={busy !== null || done === 0} onClick={() => void approve()}>
+                <button type="button" className="btn btn-accent" disabled={busy !== null || done === 0} onClick={() => setConfirming(true)}>
                   {busy === 'approve' ? <span className="spinner" /> : 'اعتماد وتسوية'}
                 </button>
               )}
@@ -160,6 +174,48 @@ export function StockCountPage() {
           )}
         </div>
       </div>
+
+      {confirming && (
+        <Modal
+          title="اعتماد الجرد"
+          onClose={() => setConfirming(false)}
+          footer={
+            <>
+              <button type="button" className="btn btn-lg btn-ghost" onClick={() => setConfirming(false)}>
+                رجوع
+              </button>
+              <button type="button" className="btn btn-lg btn-accent" style={{ flex: 1 }} onClick={() => void approve()}>
+                نعم، اعتمد الجرد
+              </button>
+            </>
+          }
+        >
+          <div className="form-stack">
+            <div className="alert alert-warning">
+              <Icon name="alert" size={20} />
+              <span>سيُعدَّل المخزون ليطابق الكميات المعدودة. الاعتماد نهائي ولا يمكن التراجع عنه.</span>
+            </div>
+            <div className="list-row">
+              <div className="grow">مطابق</div>
+              <strong className="num">{summary.match}</strong>
+            </div>
+            <div className="list-row">
+              <div className="grow">نقص</div>
+              <strong className="num" style={{ color: 'var(--danger)' }}>{summary.short}</strong>
+            </div>
+            <div className="list-row">
+              <div className="grow">زيادة</div>
+              <strong className="num" style={{ color: 'var(--success)' }}>{summary.over}</strong>
+            </div>
+            {done < items.length && (
+              <div className="list-row">
+                <div className="grow">لم يُعدّ (لن تتغير كميته)</div>
+                <strong className="num">{items.length - done}</strong>
+              </div>
+            )}
+          </div>
+        </Modal>
+      )}
 
       <div className="progress" aria-label={`عُدّ ${done} من ${items.length}`}>
         <span style={{ width: `${items.length ? (done / items.length) * 100 : 0}%` }} />

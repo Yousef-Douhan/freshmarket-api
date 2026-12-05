@@ -219,3 +219,60 @@
   background: var(--primary-soft);
   color: var(--success);
 }
+
+/* صورة حقيقية مرفوعة: تملأ المربع بدل رسمة صغيرة في وسطه */
+.product .art img[src*='/storage/'],
+.product-cell .thumb img[src*='/storage/'],
+.product-cell .thumb.big img[src*='/storage/'],
+.photo-preview img.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.product .art:has(img[src*='/storage/']) {
+  overflow: hidden;
+}
+.product-cell .thumb:has(img[src*='/storage/']) {
+  overflow: hidden;
+}
+
+.photo-panel {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.photo-panel .grow {
+  flex: 1;
+  min-width: 0;
+}
+.photo-panel .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.photo-preview {
+  width: 110px;
+  height: 110px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  overflow: hidden;
+}
+.photo-preview img {
+  width: 76px;
+  height: 76px;
+}
+@media (min-width: 1100px) {
+  .photo-panel {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 480px) {
+  .photo-preview {
+    width: 84px;
+    height: 84px;
+  }
+}

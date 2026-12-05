@@ -80,7 +80,7 @@ export function ExpenseDialog({ onClose, onDone }: { onClose: () => void; onDone
       onClose={onClose}
       footer={
         <button type="button" className="btn btn-primary btn-lg btn-block" disabled={busy || !amount || !categoryId || !method} onClick={() => void submit()}>
-          {busy ? <span className="spinner" /> : <>تسجيل المصروف {amount && <span className="num">· {formatMoney(amount)}</span>}</>}
+          {busy ? <span className="spinner" /> : <>تسجيل المصروف{amount && <>{' · '}<span className="num">{formatMoney(amount)}</span></>}</>}
         </button>
       }
     >

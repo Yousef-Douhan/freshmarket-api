@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useSession } from '../auth/AuthContext';
 import { Icon } from '../components/Icon';
 import { ApiError } from '../lib/api';
+import { shrinkImage } from '../lib/image';
 import { illustrationUrl, tintFor } from '../lib/illustrations';
 import { formatMoney, tryParse, westernDigits } from '../lib/money';
 import type { CategoryDef, ProductRow, UnitDef } from '../products/types';
@@ -60,6 +61,10 @@ export function ProductFormPage() {
   const [rows, setRows] = useState<UnitForm[]>([newUnit({ is_default_sale: true, is_default_purchase: true })]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     void (async () => {
@@ -80,6 +85,7 @@ export function ProductFormPage() {
           setBaseUnitId(prod.base_unit_id);
           setMinStock(prod.min_stock_qty);
           setIsActive(prod.is_active);
+          setImageUrl(prod.image_url);
           setRows(
             (prod.units ?? []).map((pu) =>
               newUnit({
@@ -169,6 +175,40 @@ export function ProductFormPage() {
     }
   }
 
+  async function uploadPhoto(file: File) {
+    if (!editing) return;
+    setPhotoBusy(true);
+    setPhotoError(null);
+    try {
+      const form = new FormData();
+      const blob = await shrinkImage(file);
+      form.append('image', blob, blob === file ? file.name : 'photo.jpg');
+      const res = await api.postForm<{ data: ProductRow }>(`/products/${id}/image`, form);
+      setImageUrl(res.data.image_url);
+      void sync.syncNow(); // تظهر الصورة في نقطة البيع
+    } catch (e) {
+      setPhotoError(e instanceof ApiError ? (e.field('image') ?? (e.isOffline ? 'رفع الصورة يحتاج اتصالاً بالخادم.' : e.message)) : 'تعذر رفع الصورة.');
+    } finally {
+      setPhotoBusy(false);
+      if (fileInput.current) fileInput.current.value = '';
+    }
+  }
+
+  async function removePhoto() {
+    if (!editing || !window.confirm('حذف صورة المنتج والرجوع للرسمة؟')) return;
+    setPhotoBusy(true);
+    setPhotoError(null);
+    try {
+      await api.delete(`/products/${id}/image`);
+      setImageUrl(null);
+      void sync.syncNow();
+    } catch (e) {
+      setPhotoError(e instanceof ApiError ? e.message : 'تعذر حذف الصورة.');
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
   const fieldErr = (k: string) => error?.field(k);
   const unitErr = (i: number, k: string) => error?.field(`units.${i}.${k}`);
   const valid = nameAr.trim() && categoryId !== '' && baseUnitId !== '' && rows.some((r) => r.is_default_sale) && rows.every((r) => r.unit_id !== '' && tryParse(r.conversion_factor)?.gt(0));
@@ -182,7 +222,7 @@ export function ProductFormPage() {
       <div className="page-head">
         <span className="product-cell">
           <span className="thumb big" style={{ background: tintFor(nameAr || 'خس') }}>
-            <img src={illustrationUrl(nameAr || 'خس')} alt="" />
+            <img src={imageUrl ?? illustrationUrl(nameAr || 'خس')} alt="" className={imageUrl ? 'photo' : undefined} />
           </span>
           <h1>{editing ? nameAr || 'تعديل المنتج' : 'منتج جديد'}</h1>
         </span>
@@ -210,6 +250,41 @@ export function ProductFormPage() {
         <div className="skeleton" style={{ height: 400 }} />
       ) : (
         <div className="form-grid">
+          {editing && (
+            <section className="card panel photo-panel">
+              <span className="photo-preview" style={{ background: tintFor(nameAr || 'خس') }}>
+                <img src={imageUrl ?? illustrationUrl(nameAr || 'خس')} alt={nameAr} className={imageUrl ? 'photo' : undefined} />
+              </span>
+              <div className="grow">
+                <h2 className="section-title">صورة المنتج</h2>
+                <p className="muted" style={{ margin: '0 0 10px' }}>
+                  {imageUrl ? 'تظهر هذه الصورة في نقطة البيع بدل الرسمة.' : 'المنتج يظهر برسمة جاهزة. صوّره ليعرفه الكاشير أسرع.'}
+                </p>
+                <div className="actions">
+                  <input
+                    ref={fileInput}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    hidden
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void uploadPhoto(f);
+                    }}
+                  />
+                  <button type="button" className="btn btn-ghost" disabled={photoBusy} onClick={() => fileInput.current?.click()}>
+                    {photoBusy ? <span className="spinner" /> : <Icon name="plus" size={18} />}
+                    {imageUrl ? 'تغيير الصورة' : 'رفع صورة'}
+                  </button>
+                  {imageUrl && (
+                    <button type="button" className="btn btn-ghost danger" disabled={photoBusy} onClick={() => void removePhoto()}>
+                      حذف الصورة
+                    </button>
+                  )}
+                </div>
+                {photoError && <span className="field-error">{photoError}</span>}
+              </div>
+            </section>
+          )}
           <section className="card panel form-stack">
             <h2 className="section-title">البيانات الأساسية</h2>
             <div className="two-cols">

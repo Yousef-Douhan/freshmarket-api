@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'device.active' => \App\Http\Middleware\EnsureActiveDevice::class,
+            'audit' => \App\Http\Middleware\RecordAuditLog::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

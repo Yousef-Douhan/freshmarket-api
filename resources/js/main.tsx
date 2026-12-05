@@ -11,6 +11,9 @@ import '../css/customers.css';
 import '../css/cash.css';
 import '../css/products.css';
 import '../css/stock.css';
+import '../css/purchases.css';
+import '../css/reports.css';
+import '../css/users.css';
 
 registerPwa();
 

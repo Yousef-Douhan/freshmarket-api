@@ -34,7 +34,7 @@ export interface ExpiringBatch {
 export interface StockCount {
   id: number;
   count_no: string;
-  status: 'in_progress' | 'approved' | 'cancelled' | string;
+  status: 'draft' | 'approved' | 'cancelled' | string;
   scope: string;
   started_at: string;
   approved_at: string | null;

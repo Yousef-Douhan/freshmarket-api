@@ -29,6 +29,8 @@ export function registerPwa(): void {
   if (import.meta.env.PROD) {
     window.addEventListener('load', () => {
       void navigator.serviceWorker.register('/sw.js', { scope: '/' });
+      // بعد كل فتح للموقع: احفظ كل أجزاء الواجهة (الصفحات المحمّلة عند الطلب) لتعمل دون اتصال
+      void navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ type: 'precache-build' }));
     });
   } else {
     // نسخة قديمة مسجلة من تجربة نشر سابقة على نفس العنوان تعطّل التطوير: نلغيها

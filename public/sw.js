@@ -76,6 +76,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (url.origin !== self.location.origin) return;
+  // صور المنتجات: اسم كل صورة فريد عند الرفع، فالنسخة المحفوظة صحيحة دائماً وتظهر في نقطة البيع دون اتصال
+  if (url.pathname.startsWith('/storage/products/')) {
+    event.respondWith(cacheFirst(request, STATIC));
+    return;
+  }
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/storage/') || url.pathname === '/sw.js') return;
 
   // صفحات الموقع: كلها نفس صفحة React، فالنسخة المحفوظة من "/" تكفي لأي عنوان دون اتصال
@@ -102,6 +107,34 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/illus/') || url.pathname.startsWith('/icons/') || url.pathname === '/favicon.svg' || url.pathname === '/manifest.webmanifest') {
     event.respondWith(staleWhileRevalidate(request, STATIC));
   }
+});
+
+// يقرأ manifest.json الذي يكتبه Vite ويحفظ كل ملفات البناء (JS و CSS) غير المحفوظة بعد
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'precache-build') return;
+  event.waitUntil(
+    (async () => {
+      try {
+        const res = await fetch('/build/manifest.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const manifest = await res.json();
+        const files = new Set();
+        for (const entry of Object.values(manifest)) {
+          if (entry.file) files.add(`/build/${entry.file}`);
+          for (const css of entry.css ?? []) files.add(`/build/${css}`);
+        }
+        const cache = await caches.open(ASSETS);
+        for (const file of files) {
+          if (!(await cache.match(file))) {
+            const r = await fetch(file);
+            if (r.ok) await cache.put(file, r);
+          }
+        }
+      } catch {
+        // دون اتصال: نحاول في الفتح القادم
+      }
+    })(),
+  );
 });
 
 async function cacheFirst(request, cacheName) {

@@ -11,9 +11,12 @@ use App\Services\Catalog\ProductService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
+    public const IMAGES_DISK = 'public';
+
     /**
      * GET /api/v1/products?search=&category_id=&barcode=&active=1&per_page=50
      * متاح لكل المستخدمين (الكاشير يحتاج القائمة في POS).
@@ -65,6 +68,46 @@ class ProductController extends Controller
         return ProductResource::make(
             $service->update($request->user(), $product, $request->validated(), $request->attributes->get('device'))
         );
+    }
+
+    /**
+     * POST /api/v1/products/{product}/image  (multipart: image)
+     * صورة حقيقية بدل الرسمة. تُحفظ في القرص العام وتحذف القديمة، ويرتفع الإصدار حتى تصل الأجهزة في المزامنة.
+     */
+    public function uploadImage(Request $request, Product $product): ProductResource
+    {
+        abort_unless($request->user()->can('products.manage'), 403);
+        $this->ensureSameBranch($request, $product);
+        $request->validate(
+            ['image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096']],
+            [],
+            ['image' => 'صورة المنتج'],
+        );
+
+        $old = $product->image_path;
+        $path = $request->file('image')->store('products/'.$product->branch_id, self::IMAGES_DISK);
+        abort_if($path === false, 500, 'تعذر حفظ الصورة.');
+
+        $product->forceFill(['image_path' => $path, 'version' => $product->version + 1])->save();
+        if ($old !== null && $old !== $path) {
+            Storage::disk(self::IMAGES_DISK)->delete($old);
+        }
+
+        return ProductResource::make($product->fresh(['category', 'baseUnit', 'units.unit']));
+    }
+
+    /** DELETE /api/v1/products/{product}/image  يرجع المنتج للرسمة. */
+    public function deleteImage(Request $request, Product $product): ProductResource
+    {
+        abort_unless($request->user()->can('products.manage'), 403);
+        $this->ensureSameBranch($request, $product);
+
+        if ($product->image_path !== null) {
+            Storage::disk(self::IMAGES_DISK)->delete($product->image_path);
+            $product->forceFill(['image_path' => null, 'version' => $product->version + 1])->save();
+        }
+
+        return ProductResource::make($product->fresh(['category', 'baseUnit', 'units.unit']));
     }
 
     private function ensureSameBranch(Request $request, Product $product): void

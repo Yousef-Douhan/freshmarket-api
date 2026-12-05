@@ -1,0 +1,146 @@
+/* ============ المشتريات والموردون ============ */
+.segmented.tabs {
+  display: inline-flex;
+  margin-bottom: 14px;
+}
+.segmented.tabs button {
+  flex-direction: row;
+  gap: 6px;
+  padding: 10px 18px;
+  white-space: nowrap;
+}
+.segmented.tabs small {
+  color: var(--muted);
+}
+
+.purchase-grid {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .purchase-grid {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+  .purchase-side {
+    position: sticky;
+    top: 24px;
+  }
+}
+.with-btn {
+  display: flex;
+  gap: 8px;
+}
+.with-btn .input {
+  flex: 1;
+}
+.with-btn .icon-btn {
+  width: 50px;
+  height: 50px;
+  flex: none;
+}
+
+.product-search {
+  position: relative;
+}
+.suggest {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-md);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+}
+.suggest button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 0;
+  background: none;
+  border-radius: 10px;
+  text-align: start;
+  font-weight: 600;
+  cursor: pointer;
+}
+.suggest button:hover,
+.suggest button:focus-visible {
+  background: var(--primary-soft);
+}
+.suggest .thumb,
+.p-line .thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.suggest .thumb img,
+.p-line .thumb img {
+  width: 26px;
+  height: 26px;
+}
+
+.p-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.p-line {
+  display: grid;
+  grid-template-columns: auto minmax(90px, 1fr) 110px 110px 110px auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+.p-line .input {
+  height: 44px;
+}
+.p-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.p-total {
+  min-width: 90px;
+  text-align: end;
+}
+.mini-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.mini-field .input {
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .p-line {
+    grid-template-columns: auto 1fr auto;
+  }
+  .p-line .p-name {
+    grid-column: 2;
+  }
+  .p-line .line-remove {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .p-line select,
+  .p-line .mini-field {
+    grid-column: span 3;
+  }
+  .p-line .p-total {
+    grid-column: span 3;
+    text-align: start;
+  }
+}

@@ -157,7 +157,7 @@ export function PaymentDialog({ customer, onClose, onDone }: { customer: Custome
       onClose={onClose}
       footer={
         <button type="button" className="btn btn-primary btn-lg btn-block" disabled={busy || !valid || !method} onClick={() => void submit()}>
-          {busy ? <span className="spinner" /> : <>تسجيل الدفعة {amount && <span className="num">· {formatMoney(amount)}</span>}</>}
+          {busy ? <span className="spinner" /> : <>تسجيل الدفعة{amount && <>{' · '}<span className="num">{formatMoney(amount)}</span></>}</>}
         </button>
       }
     >

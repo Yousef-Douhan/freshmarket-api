@@ -145,20 +145,30 @@
   }
   .table td {
     display: flex;
-    justify-content: space-between;
-    gap: 12px;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
     padding: 5px 0;
     border: 0;
     text-align: start;
   }
   .table td::before {
     content: attr(data-label);
+    /* العنوان يميناً، وكل محتوى الخلية مجمّع يساراً */
+    margin-left: auto;
+    padding-left: 12px;
     color: var(--muted);
     font-size: 13px;
     font-weight: 500;
   }
   .table .end {
     text-align: start;
+  }
+  /* خلايا الأرقام اتجاهها ltr، فيقلب flex ترتيبها ويصير العنوان يساراً.
+     row-reverse يعيد العنوان لليمين مع بقاء الأرقام ltr. */
+  .table td.num,
+  .table td[dir='ltr'] {
+    flex-direction: row-reverse;
   }
 }
 

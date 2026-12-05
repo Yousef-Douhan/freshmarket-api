@@ -29,6 +29,9 @@ const PATHS = {
   construction: 'M2 20h20 M5 20l3-12h8l3 12 M7 14h10 M10 4h4v4h-4z',
   device: 'M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z M11 18h2',
   shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4',
+  chart: 'M4 20V10 M10 20V4 M16 20v-7 M22 20H2',
+  download: 'M12 3v12 M7 10l5 5 5-5 M4 21h16',
+  file: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M8 13h8 M8 17h5',
 } as const;
 
 export type IconName = keyof typeof PATHS;

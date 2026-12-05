@@ -1,4 +1,5 @@
-import { NavLink, Outlet } from 'react-router';
+import { Suspense, useEffect } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router';
 import { useSession } from '../auth/AuthContext';
 import { Icon, Logo } from '../components/Icon';
 import { SyncPill } from '../sync/SyncPill';
@@ -15,6 +16,12 @@ export function AppShell() {
   const logout = useSafeLogout();
   const { primary, all } = navFor(session.user);
   const initial = Array.from(session.user.name)[0] ?? '؟';
+  const { pathname } = useLocation();
+
+  // كل صفحة جديدة تبدأ من الأعلى بدل موضع التمرير في الصفحة السابقة
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   return (
     <div className="shell">
@@ -58,7 +65,9 @@ export function AppShell() {
         </header>
 
         <main className="main">
-          <Outlet />
+          <Suspense fallback={<div className="skeleton" style={{ height: 320 }} />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
 
